@@ -61,7 +61,7 @@ router.post('/', protect, buyerOnly, async (req, res) => {
     const populated = await order.populate('items.product', 'name images');
     res.status(201).json(populated);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -71,7 +71,7 @@ router.get('/my-orders', protect, buyerOnly, async (req, res) => {
     const orders = await Order.find({ buyer: req.user._id }).sort({ createdAt: -1 }).populate('items.product', 'name images price');
     res.json(orders);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -91,7 +91,7 @@ router.get('/:id', protect, async (req, res) => {
 
     res.json(order);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -104,7 +104,7 @@ router.get('/seller/orders', protect, sellerOnly, async (req, res) => {
       .populate('items.product', 'name images price');
     res.json(orders);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -126,7 +126,7 @@ router.put('/:id/status', protect, sellerOnly, async (req, res) => {
 
     res.json(order);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 

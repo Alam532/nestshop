@@ -14,7 +14,7 @@ router.get('/product/:productId', async (req, res) => {
       .sort({ createdAt: -1 });
     res.json(reviews);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -44,7 +44,7 @@ router.post('/', protect, buyerOnly, async (req, res) => {
     const populated = await review.populate('buyer', 'name avatar');
     res.status(201).json(populated);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 

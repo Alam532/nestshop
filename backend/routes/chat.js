@@ -13,7 +13,7 @@ router.get('/', protect, async (req, res) => {
       .sort({ lastMessageAt: -1 });
     res.json(chats);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -38,7 +38,7 @@ router.post('/start', protect, async (req, res) => {
     await chat.populate('product', 'name images');
     res.json(chat);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -60,7 +60,7 @@ router.get('/:chatId', protect, async (req, res) => {
 
     res.json(chat);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -68,6 +68,10 @@ router.get('/:chatId', protect, async (req, res) => {
 router.post('/:chatId/message', protect, async (req, res) => {
   try {
     const { text } = req.body;
+    if (!text || typeof text !== 'string' || text.trim().length === 0) {
+      return res.status(400).json({ message: 'Message cannot be empty' });
+    }
+    if (text.length > 500) return res.status(400).json({ message: 'Message too long' });
     const chat = await Chat.findOne({ _id: req.params.chatId, participants: req.user._id });
     if (!chat) return res.status(404).json({ message: 'Chat not found' });
 
@@ -85,7 +89,7 @@ router.post('/:chatId/message', protect, async (req, res) => {
     const lastMsg = populated.messages[populated.messages.length - 1];
     res.json(lastMsg);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 

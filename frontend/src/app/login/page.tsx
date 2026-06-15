@@ -21,7 +21,12 @@ export default function LoginPage() {
       toast.success('Welcome back!');
       router.push('/');
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
+      const error = err as { response?: { data?: { message?: string; email?: string; needsVerification?: boolean } } };
+      if (error.response?.data?.needsVerification) {
+        toast.error('Please verify your email first');
+        router.push(`/verify-otp?email=${encodeURIComponent(error.response.data.email || form.email)}`);
+        return;
+      }
       toast.error(error.response?.data?.message || 'Login failed');
     }
   };

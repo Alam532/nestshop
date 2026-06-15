@@ -12,6 +12,9 @@ const userSchema = new mongoose.Schema({
   storeName: { type: String, default: '' },
   storeDescription: { type: String, default: '' },
   isActive: { type: Boolean, default: true },
+  isVerified: { type: Boolean, default: false },
+  otp: { type: String, default: null },
+  otpExpiry: { type: Date, default: null },
 }, { timestamps: true });
 
 userSchema.pre('save', async function (next) {

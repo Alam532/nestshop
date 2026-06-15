@@ -24,9 +24,9 @@ function RegisterForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await register({ ...form, role });
-      toast.success('Account created successfully!');
-      router.push(role === 'seller' ? '/seller/dashboard' : '/products');
+      const { email } = await register({ ...form, role });
+      toast.success('OTP sent to your email!');
+      router.push(`/verify-otp?email=${encodeURIComponent(email)}&role=${role}`);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       toast.error(error.response?.data?.message || 'Registration failed');

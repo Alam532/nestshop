@@ -9,7 +9,10 @@ router.get('/', async (req, res) => {
     const { search, category, minPrice, maxPrice, sort, page = 1, limit = 12 } = req.query;
     const query = { isActive: true };
 
-    if (search) query.name = { $regex: search, $options: 'i' };
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      query.name = { $regex: escaped, $options: 'i' };
+    }
     if (category && category !== 'All') query.category = category;
     if (minPrice || maxPrice) {
       query.price = {};
@@ -29,7 +32,7 @@ router.get('/', async (req, res) => {
 
     res.json({ products, total, pages: Math.ceil(total / Number(limit)), currentPage: Number(page) });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -40,7 +43,7 @@ router.get('/:id', async (req, res) => {
     if (!product) return res.status(404).json({ message: 'Product not found' });
     res.json(product);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -50,7 +53,7 @@ router.get('/seller/my-products', protect, sellerOnly, async (req, res) => {
     const products = await Product.find({ seller: req.user._id }).sort({ createdAt: -1 });
     res.json(products);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -63,7 +66,7 @@ router.post('/', protect, sellerOnly, async (req, res) => {
     });
     res.status(201).json(product);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -72,11 +75,12 @@ router.put('/:id', protect, sellerOnly, async (req, res) => {
   try {
     const product = await Product.findOne({ _id: req.params.id, seller: req.user._id });
     if (!product) return res.status(404).json({ message: 'Product not found or unauthorized' });
-    Object.assign(product, req.body);
+    const { name, description, price, originalPrice, category, images, stock, tags, isActive } = req.body;
+    Object.assign(product, { name, description, price, originalPrice, category, images, stock, tags, isActive });
     await product.save();
     res.json(product);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 
@@ -87,7 +91,7 @@ router.delete('/:id', protect, sellerOnly, async (req, res) => {
     if (!product) return res.status(404).json({ message: 'Product not found or unauthorized' });
     res.json({ message: 'Product deleted' });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Something went wrong' });
   }
 });
 

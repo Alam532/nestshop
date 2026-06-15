@@ -18,7 +18,9 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (data: Partial<User> & { password: string }) => Promise<void>;
+  register: (data: Partial<User> & { password: string }) => Promise<{ email: string }>;
+  verifyOtp: (email: string, otp: string) => Promise<void>;
+  resendOtp: (email: string) => Promise<void>;
   logout: () => void;
   updateProfile: (data: Partial<User>) => Promise<void>;
   initAuth: () => void;
@@ -52,6 +54,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ loading: true });
     try {
       const { data } = await api.post('/auth/register', formData);
+      set({ loading: false });
+      return { email: data.email };
+    } catch (err) {
+      set({ loading: false });
+      throw err;
+    }
+  },
+
+  verifyOtp: async (email, otp) => {
+    set({ loading: true });
+    try {
+      const { data } = await api.post('/auth/verify-otp', { email, otp });
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data));
       set({ user: data, loading: false });
@@ -59,6 +73,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ loading: false });
       throw err;
     }
+  },
+
+  resendOtp: async (email) => {
+    await api.post('/auth/resend-otp', { email });
   },
 
   logout: () => {
